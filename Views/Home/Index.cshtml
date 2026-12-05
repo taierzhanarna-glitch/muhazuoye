@@ -1,0 +1,43 @@
+﻿@model 作业7.Models.CapstoneViewModel
+@{ ViewData["Title"] = "项目总览"; }
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+<div class="dashboard-title"><div><span class="eyebrow">OVERVIEW</span><h1>仪表盘</h1><p>欢迎回来，@User.Identity.Name。这里是系统运行概况。</p></div><a class="primary-button inline-button" asp-controller="Students" asp-action="Create">＋ 添加学生</a></div>
+<div class="dashboard-stats">
+    <div class="dashboard-stat stat-blue"><div><span>学生总数</span><strong>@Model.StudentCount</strong><small>当前学生记录</small></div><b>♙</b></div>
+    <div class="dashboard-stat stat-green"><div><span>注册用户</span><strong>@Model.UserCount</strong><small>账号总数</small></div><b>◉</b></div>
+    <div class="dashboard-stat stat-orange"><div><span>管理员</span><strong>@Model.AdminCount</strong><small>Admin 角色</small></div><b>♙</b></div>
+    <div class="dashboard-stat stat-purple"><div><span>测试场景</span><strong>12</strong><small>第七周验收</small></div><b>✓</b></div>
+</div>
+<div class="dashboard-grid"><section class="dashboard-panel"><div class="panel-heading"><h2>最近添加的学生</h2><a asp-controller="Students" asp-action="Index">查看全部 →</a></div><div class="mini-student-list">@foreach (var student in Model.RecentStudents) { <div class="mini-student"><span class="table-avatar avatar-placeholder">@student.FullName[..1]</span><div><strong>@student.FullName</strong><small>@student.Major · @student.StudentNumber</small></div><a asp-controller="Students" asp-action="Details" asp-route-id="@student.Id">查看</a></div> }</div></section><section class="dashboard-panel quick-panel"><div class="panel-heading"><h2>快捷操作</h2></div><a asp-controller="Students" asp-action="Create">＋ 添加学生资料</a><a asp-controller="Profile" asp-action="Index">♙ 查看个人资料</a><a asp-controller="Home" asp-action="Tests">✓ 查看功能测试</a></section></div>
+}
+else
+{
+<section class="hero-panel">
+    <div>
+        <span class="eyebrow">第七周 · CAPSTONE PROJECT</span>
+        <h1>从 Debug 到 Release</h1>
+        <p>一个用于检查、记录和演示 ASP.NET Core 项目交付质量的控制台。</p>
+        <div class="hero-actions"><a class="btn btn-light" asp-action="Tests">查看测试报告</a><a class="btn btn-outline-light" asp-action="Guide">发布检查清单</a></div>
+    </div>
+    <div class="hero-mark">7<span>WEEK</span></div>
+</section>
+
+<div class="stats-grid">
+    <div class="stat-card"><strong>12</strong><span>测试场景</span></div>
+    <div class="stat-card"><strong>2</strong><span>已记录问题</span></div>
+    <div class="stat-card"><strong>4</strong><span>交付领域</span></div>
+    <div class="stat-card"><strong>10</strong><span>控制题答案</span></div>
+</div>
+
+<section class="section-heading"><div><span class="eyebrow">DELIVERY CHECKLIST</span><h2>交付状态</h2></div><span class="badge-soft">检查中</span></section>
+<div class="checklist-grid">
+@foreach (var item in Model.Checklist)
+{
+    <article class="check-card"><div class="check-icon">@item.Icon</div><div><h3>@item.Title</h3><p>@item.Description</p><span class="status-pill">@item.Status</span></div></article>
+}
+</div>
+
+<section class="callout"><div><span class="eyebrow">ARCHITECTURE NOTE</span><h2>真实状态，清晰交付</h2><p>当前仓库是 MVC 基础项目。页面如实展示已完成的交付基础；业务 CRUD、Identity 和数据库功能需要接入第 1–6 周的业务模块后再执行对应测试。</p></div><a class="arrow-link" asp-action="Demo">准备演示 →</a></section>
+}

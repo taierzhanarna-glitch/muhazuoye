@@ -1,0 +1,14 @@
+@model 作业7.Models.RegisterViewModel
+@inject IViewLocalizer L
+@{ ViewData["Title"] = L["Title"]; Layout = "_AuthLayout"; }
+<div class="auth-copy"><span class="eyebrow">CREATE ACCOUNT</span><h1>@L["Welcome"]</h1><p>@L["Description"]</p></div>
+<form asp-action="Register" method="post" class="auth-form">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <label>@L["Name"]</label><input asp-for="Name" placeholder="" /><span asp-validation-for="Name"></span>
+    <label>@L["Email"]</label><input asp-for="Email" placeholder="name@example.com" /><span asp-validation-for="Email"></span>
+    <label>@L["Password"]</label><input asp-for="Password" placeholder="••••••••" /><span asp-validation-for="Password"></span>
+    <label>@L["Confirm"]</label><input asp-for="ConfirmPassword" placeholder="••••••••" /><span asp-validation-for="ConfirmPassword"></span>
+    <button class="primary-button" type="submit">@L["Submit"]</button>
+    <p class="auth-footer">@L["HasAccount"] <a asp-action="Login">@L["Login"]</a></p>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

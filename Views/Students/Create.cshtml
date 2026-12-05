@@ -1,0 +1,5 @@
+@model 作业7.Models.StudentFormViewModel
+@{ ViewData["Title"] = "添加学生"; }
+<div class="page-heading compact-heading"><div><span class="eyebrow">STUDENT MANAGEMENT</span><h1>添加学生</h1><p>填写学生资料并保存。</p></div><a class="secondary-button" asp-action="Index">返回列表</a></div>
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="form-card"><partial name="_Form" model="Model" /><div class="form-actions"><a asp-action="Index">取消</a><button class="primary-button inline-button" type="submit">保存学生</button></div></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

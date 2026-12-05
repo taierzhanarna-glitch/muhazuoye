@@ -1,0 +1,5 @@
+@model 作业7.Models.Student
+@{ ViewData["Title"] = "个人资料"; }
+<div class="page-heading compact-heading"><div><span class="eyebrow">MY PROFILE</span><h1>个人资料</h1><p>查看并管理你的账号信息。</p></div><a class="primary-button inline-button" asp-action="Edit">编辑个人信息</a></div>
+@if (TempData["Success"] is string message) { <div class="success-alert">@message</div> }
+<div class="profile-card"><div class="profile-avatar">@if (Model.AvatarPath is not null) { <img src="@Model.AvatarPath" alt="个人头像" /> } else { @Model.FullName[..1] }</div><div class="profile-details"><h2>@Model.FullName</h2><span class="major-tag">Student</span><dl><dt>邮箱</dt><dd>@Model.Email</dd><dt>专业</dt><dd>@Model.Major</dd><dt>学号</dt><dd>@Model.StudentNumber</dd><dt>电话</dt><dd>@(Model.Phone ?? "未填写")</dd><dt>个人简介</dt><dd>@(Model.Bio ?? "未填写")</dd></dl></div></div>

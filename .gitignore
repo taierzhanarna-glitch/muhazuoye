@@ -1,0 +1,20 @@
+bin/
+obj/
+publish/
+*.db
+*.db-shm
+*.db-wal
+wwwroot/uploads/
+*.user
+*.suo
+.vs/
+.env
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+*.pfx
+
+# IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db

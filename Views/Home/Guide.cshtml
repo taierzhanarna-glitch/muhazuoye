@@ -1,0 +1,9 @@
+@{ ViewData["Title"] = "Production 与发布"; }
+<div class="page-heading"><span class="eyebrow">PRODUCTION READINESS</span><h1>安全配置与 Release 发布</h1><p>将开发环境的便利性与生产环境的安全边界分开，发布前按顺序完成以下检查。</p></div>
+<div class="guide-grid">
+    <article class="guide-card"><span class="guide-number">01</span><h2>环境与异常</h2><ul><li>仅在 Development 环境使用 Developer Exception Page。</li><li>Production 使用 <code>UseExceptionHandler("/Home/Error")</code> 和 HSTS。</li><li>使用 <code>ILogger&lt;T&gt;</code> 记录 RequestId，不向用户输出 Stack Trace。</li></ul></article>
+    <article class="guide-card"><span class="guide-number">02</span><h2>密钥隔离</h2><ul><li>Connection string、密码和密钥不得提交到 Git。</li><li>使用环境变量、服务器配置或 Secret Manager 注入。</li><li><code>appsettings.Production.json</code> 只放非敏感配置。</li></ul></article>
+    <article class="guide-card"><span class="guide-number">03</span><h2>数据库与发布</h2><ul><li>先备份数据库，再评估并应用迁移。</li><li>不要在每次请求中自动执行迁移。</li><li>执行 <code>dotnet publish -c Release -o ./publish</code>。</li></ul></article>
+    <article class="guide-card"><span class="guide-number">04</span><h2>IIS 部署</h2><ul><li>安装对应 .NET Hosting Bundle 和 ASP.NET Core Module。</li><li>Application Pool 选择 No Managed Code。</li><li>检查站点目录权限，并准备回滚方案。</li></ul></article>
+</div>
+<div class="command-box"><span>RELEASE COMMAND</span><code>dotnet publish -c Release -o ./publish</code></div>

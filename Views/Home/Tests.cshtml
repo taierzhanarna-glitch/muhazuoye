@@ -1,0 +1,8 @@
+@model 作业7.Models.CapstoneViewModel
+@{ ViewData["Title"] = "测试报告"; }
+<div class="page-heading"><span class="eyebrow">FUNCTIONAL TEST PLAN</span><h1>功能测试与结果登记</h1><p>每个场景均包含前置条件、操作目标和预期结果。发布前应在真实业务模块与干净环境中执行并填写实际结果。</p></div>
+<div class="table-shell"><table class="test-table"><thead><tr><th>ID</th><th>场景</th><th>预期结果</th><th>状态</th></tr></thead><tbody>
+@foreach (var test in Model.Tests) { <tr><td class="test-id">@test.Id</td><td><strong>@test.Scenario</strong></td><td>@test.ExpectedResult</td><td><span class="status-pill">@test.Status</span></td></tr> }
+</tbody></table></div>
+<section class="section-heading"><div><span class="eyebrow">DEBUG LOG</span><h2>已记录问题与修复</h2></div></section>
+<div class="issue-grid">@foreach (var issue in Model.FixedIssues) { <article class="issue-card"><h3>@issue.Title</h3><p><b>原因：</b>@issue.Cause</p><p><b>解决：</b>@issue.Solution</p></article> }</div>

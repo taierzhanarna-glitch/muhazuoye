@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Brand"><value>Студенттерді басқару жүйесі</value></data><data name="Home"><value>Басты бет</value></data><data name="Tests"><value>Тест есебі</value></data><data name="Guide"><value>Жариялау нұсқаулығы</value></data><data name="Login"><value>Кіру</value></data><data name="Register"><value>Тіркелу</value></data><data name="Logout"><value>Шығу</value></data><data name="Hello"><value>Сәлеметсіз бе</value></data><data name="MainMenu"><value>Негізгі мәзір</value></data><data name="Dashboard"><value>Басқару тақтасы</value></data><data name="Students"><value>Студенттерді басқару</value></data><data name="Profile"><value>Жеке профиль</value></data><data name="Project"><value>Жоба</value></data><data name="Demo"><value>Демонстрация жоспары</value></data><data name="Chinese"><value>中文</value></data><data name="Kazakh"><value>Қазақша</value></data><data name="Language"><value>Тіл</value></data><data name="Footer"><value>Студенттерді басқару жүйесі · ASP.NET Core MVC .NET 10</value></data>
+</root>

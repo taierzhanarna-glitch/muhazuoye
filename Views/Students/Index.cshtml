@@ -1,0 +1,10 @@
+@model IReadOnlyList<作业7.Models.Student>
+@{ ViewData["Title"] = "学生管理"; var search = ViewBag.Search as string; int currentPage = ViewBag.Page; int totalPages = ViewBag.TotalPages; int total = ViewBag.Total; }
+<div class="page-heading compact-heading"><div><span class="eyebrow">ADMINISTRATION</span><h1>学生管理</h1><p>添加、查看、编辑和删除学生资料。</p></div><a class="primary-button inline-button" asp-action="Create">＋ 添加学生</a></div>
+@if (TempData["Success"] is string message) { <div class="success-alert">@message</div> }
+<div class="filter-bar"><form asp-action="Index" method="get"><input name="search" value="@search" placeholder="按姓名或专业搜索" /><button class="filter-button" type="submit">搜索</button>@if (!string.IsNullOrWhiteSpace(search)) { <a class="clear-link" asp-action="Index">清除</a> }</form><span>共 @total 条记录</span></div>
+<div class="student-table-wrap"><table class="student-table"><thead><tr><th>头像</th><th>姓名</th><th>学号</th><th>专业</th><th>邮箱</th><th>电话</th><th>操作</th></tr></thead><tbody>
+@foreach (var student in Model) { <tr><td>@if (student.AvatarPath is not null) { <img class="table-avatar" src="@student.AvatarPath" alt="头像" /> } else { <span class="table-avatar avatar-placeholder">@student.FullName[..1]</span> }</td><td><strong>@student.FullName</strong></td><td>@student.StudentNumber</td><td><span class="major-tag">@student.Major</span></td><td>@student.Email</td><td>@student.Phone</td><td class="action-cell"><a asp-action="Details" asp-route-id="@student.Id">查看</a><a asp-action="Edit" asp-route-id="@student.Id">编辑</a><form asp-action="Delete" asp-route-id="@student.Id" method="post" onsubmit="return confirm('确定删除该学生吗？');"><button class="delete-link" type="submit">删除</button></form></td></tr> }
+@if (Model.Count == 0) { <tr><td colspan="7" class="empty-table">没有找到匹配的学生。</td></tr> }
+</tbody></table></div>
+<div class="pagination-row"><span>第 @currentPage / @totalPages 页</span><div>@if (currentPage > 1) { <a asp-action="Index" asp-route-search="@search" asp-route-page="@(currentPage - 1)">上一页</a> } @if (currentPage < totalPages) { <a asp-action="Index" asp-route-search="@search" asp-route-page="@(currentPage + 1)">下一页</a> }</div></div>

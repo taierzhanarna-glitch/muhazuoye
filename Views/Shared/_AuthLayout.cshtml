@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+@inject IViewLocalizer L
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 学生管理系统</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-page"><main class="auth-shell"><section class="auth-side"><div class="brand-mark">S</div><span class="eyebrow">STUDENT MANAGEMENT SYSTEM</span><div class="auth-language"><a asp-controller="Language" asp-action="Set" asp-route-culture="zh-CN" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">中文</a><span>/</span><a asp-controller="Language" asp-action="Set" asp-route-culture="kk" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">Қазақша</a></div><h2>@L["Tagline"]</h2><p>@L["Description"]</p></section><section class="auth-content">@RenderBody()</section></main><script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script><script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>@await RenderSectionAsync("Scripts", false)</body>
+</html>

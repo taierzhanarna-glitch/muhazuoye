@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+@inject IViewLocalizer L
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - 学生管理系统</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/作业7.styles.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar"><a class="brand" asp-controller="Home" asp-action="Index"><span class="brand-symbol">S</span>@L["Brand"]</a><nav class="topnav"><a asp-controller="Home" asp-action="Index">@L["Home"]</a><a asp-controller="Tests" asp-action="Index">@L["Tests"]</a><a asp-controller="Home" asp-action="Guide">@L["Guide"]</a><div class="language-switch"><span>🌐</span><a asp-controller="Language" asp-action="Set" asp-route-culture="zh-CN" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">@L["Chinese"]</a><span>/</span><a asp-controller="Language" asp-action="Set" asp-route-culture="kk" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">@L["Kazakh"]</a></div>@if (User.Identity?.IsAuthenticated == true) { <span class="welcome">@L["Hello"]，@User.Identity.Name</span><form asp-controller="Account" asp-action="Logout" method="post"><button class="logout-button" type="submit">@L["Logout"]</button></form> } else { <a class="nav-login" asp-controller="Account" asp-action="Login">@L["Login"]</a><a class="nav-register" asp-controller="Account" asp-action="Register">@L["Register"]</a> }</nav></header>
+<div class="app-shell">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <aside class="sidebar"><div class="side-label">@L["MainMenu"]</div><a class="side-link" asp-controller="Home" asp-action="Index">⌂ <span>@L["Dashboard"]</span></a>@if (User.IsInRole(作业7.Models.Roles.Admin)) { <a class="side-link" asp-controller="Students" asp-action="Index">▦ <span>@L["Students"]</span></a> }<a class="side-link" asp-controller="Profile" asp-action="Index">♙ <span>@L["Profile"]</span></a><div class="side-label side-bottom">@L["Project"]</div><a class="side-link" asp-controller="Tests" asp-action="Index">✓ <span>@L["Tests"]</span></a><a class="side-link" asp-controller="Home" asp-action="Demo">▣ <span>@L["Demo"]</span></a></aside>
+    }
+    <main class="main-content">@RenderBody()</main>
+</div>
+<footer class="site-footer">&copy; 2026 @L["Footer"]</footer>
+<script src="~/lib/jquery/dist/jquery.min.js"></script><script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script><script src="~/js/site.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
