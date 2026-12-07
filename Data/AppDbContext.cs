@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<TestCase> TestCases => Set<TestCase>();
+    public DbSet<BugRecord> BugRecords => Set<BugRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

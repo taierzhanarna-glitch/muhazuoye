@@ -6,9 +6,16 @@ namespace 作业7.Data;
 
 public static class DbInitializer
 {
-    public static async Task InitializeAsync(IServiceProvider services)
+    public static async Task InitializeAsync(IServiceProvider services, bool isDevelopment)
     {
         var db = services.GetRequiredService<AppDbContext>();
+        if (!isDevelopment)
+        {
+            if (!await db.Database.CanConnectAsync())
+                throw new InvalidOperationException("Production database is unavailable. Apply the deployment migration before starting the application.");
+            return;
+        }
+
         await db.Database.EnsureCreatedAsync();
         await db.Database.ExecuteSqlRawAsync("""
             CREATE TABLE IF NOT EXISTS TestCases (
@@ -20,8 +27,22 @@ public static class DbInitializer
                 Status TEXT NOT NULL,
                 ActualResult TEXT NULL,
                 Notes TEXT NULL,
+                Evidence TEXT NULL,
                 ExecutedBy TEXT NULL,
                 ExecutedAt TEXT NULL
+            );
+            """);
+        try { await db.Database.ExecuteSqlRawAsync("ALTER TABLE TestCases ADD COLUMN Evidence TEXT NULL;"); }
+        catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 1) { }
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS BugRecords (
+                Id INTEGER NOT NULL CONSTRAINT PK_BugRecords PRIMARY KEY AUTOINCREMENT,
+                Title TEXT NOT NULL,
+                Symptom TEXT NOT NULL,
+                Cause TEXT NOT NULL,
+                Evidence TEXT NOT NULL,
+                Solution TEXT NOT NULL,
+                FixedAt TEXT NOT NULL
             );
             """);
         if (await db.Users.AnyAsync())
@@ -31,8 +52,19 @@ public static class DbInitializer
                 db.TestCases.AddRange(TestCases());
                 await db.SaveChangesAsync();
             }
+            if (!await db.BugRecords.AnyAsync())
+            {
+                db.BugRecords.AddRange(Bugs());
+                await db.SaveChangesAsync();
+            }
             return;
         }
+
+        var configuration = services.GetRequiredService<IConfiguration>();
+        var adminPassword = configuration["Seed:AdminPassword"];
+        var studentPassword = configuration["Seed:StudentPassword"];
+        if (string.IsNullOrWhiteSpace(adminPassword) || string.IsNullOrWhiteSpace(studentPassword))
+            throw new InvalidOperationException("Development seed accounts require Seed__AdminPassword and Seed__StudentPassword environment variables.");
 
         var passwords = services.GetRequiredService<PasswordService>();
         var admin = new AppUser
@@ -40,14 +72,14 @@ public static class DbInitializer
             Name = "系统管理员",
             Email = "admin@example.com",
             Role = Roles.Admin,
-            PasswordHash = passwords.Hash("Admin123!")
+            PasswordHash = passwords.Hash(adminPassword)
         };
         var studentUser = new AppUser
         {
             Name = "演示学生",
             Email = "student@example.com",
             Role = Roles.Student,
-            PasswordHash = passwords.Hash("Student123!")
+            PasswordHash = passwords.Hash(studentPassword)
         };
         db.Users.AddRange(admin, studentUser);
         await db.SaveChangesAsync();
@@ -66,6 +98,7 @@ public static class DbInitializer
             new Student { FullName = "张小明", Email = "zhang@example.com", Major = "软件工程", StudentNumber = "S2026002", Phone = "13900000001" },
             new Student { FullName = "李小华", Email = "li@example.com", Major = "数据科学", StudentNumber = "S2026003", Phone = "13900000002" });
         db.TestCases.AddRange(TestCases());
+        db.BugRecords.AddRange(Bugs());
         await db.SaveChangesAsync();
     }
 
@@ -84,4 +117,11 @@ public static class DbInitializer
         new() { Code = "T11", Title = "删除学生记录", Steps = "使用 Admin 登录\n打开学生列表\n删除一条学生记录并确认", ExpectedResult = "删除成功" },
         new() { Code = "T12", Title = "提交空表单或非法数据", Steps = "打开添加学生页面\n不填写必填字段或输入非法邮箱\n提交表单", ExpectedResult = "显示验证提示" }
     ];
+
+    private static IEnumerable<BugRecord> Bugs() =>
+    [
+        new() { Title = "开发环境启动失败", Symptom = "Visual Studio 无法连接到 HTTPS Web 服务器。", Cause = "本机 HTTPS 开发证书或 7139 端口不可用。", Evidence = "调试输出：Failed to bind/无法连接到 https；截图待补：evidence/T09-https-error.png", Solution = "Development 使用 http://localhost:5244，Production 才启用 UseHttpsRedirection。" },
+        new() { Title = "旧数据库缺少测试表", Symptom = "应用启动时报 SQLite Error: no such table: TestCases。", Cause = "EnsureCreated 不会为已存在的数据库追加新表。", Evidence = "启动日志：SQLite Error 1: no such table: TestCases；截图待补：evidence/startup-missing-table.png", Solution = "开发初始化增加 CREATE TABLE IF NOT EXISTS；生产环境改为显式迁移/部署步骤。" }
+    ];
+
 }

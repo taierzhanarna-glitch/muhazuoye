@@ -39,7 +39,7 @@ app.UseRequestLocalization();
 
 using (var scope = app.Services.CreateScope())
 {
-    await DbInitializer.InitializeAsync(scope.ServiceProvider);
+    await DbInitializer.InitializeAsync(scope.ServiceProvider, app.Environment.IsDevelopment());
 }
 
 // Configure the HTTP request pipeline.

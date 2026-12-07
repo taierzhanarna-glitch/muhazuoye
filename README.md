@@ -1,88 +1,105 @@
-# Capstone Release Review（第七周）
+# Студенттерді басқару жүйесі — 7-апта Capstone
 
-这是一个基于 **ASP.NET Core MVC / .NET 10** 的项目交付检查门户，用于展示第七周任务中的测试计划、调试记录、Production 安全配置、Release 发布步骤和演示安排。
+GitHub: https://github.com/taierzhanarna-glitch/muhazuoye
 
-> 当前仓库是 MVC 基础项目。Identity、真实业务 CRUD、数据库和文件上传应接入第 1–6 周业务模块后，再执行测试报告中的对应场景；页面不会伪造未接入的功能结果。
+Бұл жоба ASP.NET Core MVC және .NET 10 негізінде жасалған студенттерді басқару жүйесі. Жүйеде тіркелу, кіру/шығу, Admin және Student рөлдері, рұқсатты тексеру, студенттер CRUD, іздеу, пагинация, аватар жүктеу, тест нәтижесін тіркеу және қазақша/қытайша тіл ауыстыру бар.
 
-## 系统要求
+## Жүйелік талаптар
 
 - .NET 10 SDK
-- Windows、Linux 或 macOS
-- Visual Studio Community 2026，或 PowerShell/终端
-- 如果部署到 IIS：安装对应 .NET 10 Hosting Bundle（包含 ASP.NET Core Module）
+- Visual Studio Community 2026 немесе PowerShell
+- IIS үшін .NET 10 Hosting Bundle және ASP.NET Core Module
 
-## 本地运行
+## Іске қосу
 
 ```powershell
 dotnet restore
-dotnet run
+$env:Seed__AdminPassword = "өзінің-күрделі-admin-құпиясөзі"
+$env:Seed__StudentPassword = "өзінің-күрделі-student-құпиясөзі"
+dotnet run --launch-profile http
 ```
 
-浏览器打开启动日志中的 HTTPS 地址。开发环境使用 `appsettings.Development.json`，不要把真实密钥写入提交文件。
+Браузерде `http://localhost:5244` ашыңыз. Құпиясөздер кодта, README-де немесе Git репозиторийінде сақталмайды. Егер `app.db` ішінде пайдаланушылар бұрыннан бар болса, seed-құпиясөздер қажет емес.
 
-## 配置与密钥
+## Рөлдер және функциялар
 
-`appsettings.Production.json` 只保存非敏感设置。Connection string、密码、签名密钥等必须通过环境变量、服务器配置或 Secret Manager 提供。例如：
+- **Admin**: барлық студенттерді көру, қосу, өзгерту, жою, аты/мамандығы бойынша іздеу және беттер арасында ауысу.
+- **Student**: өзінің профилін және аватарын өзгерту; Admin беттеріне кіре алмайды.
+- **Файл тексеруі**: JPG, JPEG, PNG және 2 MB шегі.
+- **Қауіпсіздік**: PBKDF2 құпиясөз хэші, Cookie Authentication, Production ExceptionHandler, HSTS және HTTPS redirection.
+- **Тіл**: навигация мен негізгі беттерде 中文 / Қазақша ауыстырғышы бар.
+
+## Дерекқор және Production тәртібі
+
+Development кезінде ғана `DbInitializer` SQLite базасын және тест деректерін дайындайды. Production кезінде қолданба `EnsureCreated` орындамайды және кестелерді әр іске қосқанда өзгертпейді; база алдын ала миграция/SQL deployment арқылы дайын болуы керек.
 
 ```powershell
-$env:ConnectionStrings__DefaultConnection = "<server-provided-value>"
-dotnet run --environment Production
+$env:ConnectionStrings__DefaultConnection = "Data Source=C:\secure\student-production.db"
+$env:ASPNETCORE_ENVIRONMENT = "Production"
+dotnet ./publish/作业7.dll
 ```
 
-不要将真实值放入 `appsettings.json`、README、截图或 Git 历史。若敏感值曾经提交，必须立即轮换并清理历史，而不是只删除当前文件。
+Production іске қоспас бұрын:
 
-## 数据库发布顺序
+1. Дерекқордың backup көшірмесін жасаңыз.
+2. Миграцияны staging ортада тексеріңіз.
+3. Миграцияны бір рет, аудитпен орындаңыз.
+4. Release smoke test іске қосыңыз.
+5. Сәтсіздік болса, backup/алдыңғы Release арқылы rollback жасаңыз.
 
-1. 发布前为生产数据库创建并验证备份。
-2. 在预发布/测试环境先执行迁移并验证数据。
-3. 安排维护窗口，记录当前版本和回滚点。
-4. 应用 Release 包，再按项目约定执行一次性迁移。
-5. 运行 smoke test；失败时停止扩散并恢复备份/上一版本。
+## Тест жоспары және дәлелдер
 
-不要在每一个 HTTP 请求中自动迁移数据库。迁移应作为可审计的部署步骤执行。
+Сайттағы **Тест есебі** бөлімінде 12 сценарий бар: T01–T12. Әр тест үшін мәртебе, нақты нәтиже, ескерту және screenshot/evidence жолы тіркеледі. Бастапқы мәртебе — **Орындалмаған**; жүйе нәтижені автоматты түрде жалған `Өтті` деп қоймайды.
 
-## 测试与调试
+Толық есеп үлгісі: [`docs/TEST-REPORT-KK.md`](docs/TEST-REPORT-KK.md). Әр орындалған сценарийден кейін браузердің screenshot-ын `evidence/` бумасына сақтап, сайттағы «Дәлел жолы» өрісіне салыңыз.
 
-完整的 12 个测试场景位于 **测试报告** 页面，覆盖注册、登录、角色权限、CRUD、验证、搜索、分页、文件上传、Production 错误和 Release 启动。实际执行时填写“实际结果、执行人、时间和证据链接”。
+## Нақты түзетілген мәселелер
 
-调试问题时使用 Breakpoint、Step Over/Into、Watch、Call Stack 和 `ILogger<T>`。Production 只返回简短错误页面，技术细节通过日志和 RequestId 追踪。
+1. HTTPS Development іске қосылмады: жергілікті сертификат/7139 порт мәселесі анықталды. Development үшін HTTP profile (`http://localhost:5244`) қолданылды, ал Production HTTPS redirect сақталды.
+2. Ескі SQLite базасында `TestCases` кестесі болмады: `EnsureCreated` бар базаның схемасына жаңа кесте қоспайтыны анықталды. Development compatibility SQL қосылды, ал Production автоматты схема өзгертпейді.
+3. Бұрын seed-құпиясөздер кодта болған: олар жойылып, `Seed__AdminPassword` және `Seed__StudentPassword` environment variable талап етілді.
 
-## Release 发布
+## Release және IIS
 
 ```powershell
-dotnet publish -c Release -o ./publish
-dotnet ./publish/作业7.dll --environment Production
+powershell -ExecutionPolicy Bypass -File .\scripts\publish.ps1
 ```
 
-在独立环境启动发布目录后，重新执行首页、登录、权限、CRUD、搜索、分页和文件上传的 smoke test。`publish/` 和用户上传目录已加入 `.gitignore`。
+Немесе:
 
-### IIS 要点
+```powershell
+dotnet publish -c Release -o .\publish
+```
 
-1. 安装 .NET 10 Hosting Bundle，并确认 ASP.NET Core Module 可用。
-2. 将网站根目录指向 `publish` 目录。
-3. Application Pool 选择 **No Managed Code**。
-4. 为应用目录和上传目录授予最小必要的读写权限。
-5. 配置 HTTPS、域名和环境变量；不要把密钥写入站点文件。
-6. 发布前保留备份，发布失败按回滚计划恢复上一版本。
+IIS қадамдары:
 
-## 交付材料
+1. .NET 10 Hosting Bundle орнатыңыз.
+2. IIS Application Pool үшін **No Managed Code** таңдаңыз.
+3. Сайттың Physical Path мәнін `publish` бумасына қойыңыз.
+4. App Pool identity үшін база және `wwwroot/uploads` бумаларына минималды рұқсат беріңіз.
+5. Production environment variables-ты сервер арқылы беріңіз.
+6. HTTPS binding және backup/rollback жоспарын тексеріңіз.
 
-- GitHub 仓库链接和最终 commit ID
-- 本 README
-- 测试报告（至少 12 个场景）
-- 至少 2 个问题的原因、调试证据和解决方案
-- Release 发布目录或可访问的部署地址
-- 5–7 张幻灯片和 5–7 分钟演示
+Publish дәлелдері `artifacts/publish-evidence.txt` файлына жазылады. Сервердің нақты URL-і мен screenshot-ы deployment жасалғаннан кейін қосылады.
 
-## 控制题答案
+## Қорғау жоспары (5–7 минут)
 
-1. Ә：`dotnet publish -c Release`
-2. Ә：ExceptionHandler + 日志
-3. А：ASP.NET Core Module
-4. Ә：Breakpoint
-5. Ә：不得放在 Git 仓库的 `appsettings.json`
-6. А：No Managed Code
-7. А：备份和迁移计划
-8. А：`ILogger<T>`
-9. Ә：在干净环境执行 smoke test
-10. Ә：Rollback 计划
+1. 1 минут: жүйе мақсаты және MVC қабаттары.
+2. 2 минут: Admin студенттер CRUD, іздеу, пагинация және файл тексеруі.
+3. 1 минут: Student профилі, рөлдік шектеу және тіл ауыстыру.
+4. 1 минут: тест есебі, екі түзетілген қате және Debugger/ILogger дәлелдері.
+5. 1–2 минут: Release publish, Production конфигурациясы, IIS No Managed Code және rollback.
+
+Толық мәтін: [`docs/DEMO-KK.md`](docs/DEMO-KK.md).
+
+## Commit және репозиторий дәлелі
+
+Соңғы commit ID алу:
+
+```powershell
+git rev-parse HEAD
+git status --short
+git remote -v
+```
+
+Репозиторий: https://github.com/taierzhanarna-glitch/muhazuoye

@@ -1,0 +1,6 @@
+﻿Release publish evidence
+Time: 2026-12-07 13:47:47 +05:00
+Commit: 68688b00fbef92abd465f7f12d300584241b7c85
+Command: dotnet publish -c Release -o ./publish
+Output: D:\Users\1111\source\repos\作业7\publish
+Next: run Production smoke tests and attach screenshots

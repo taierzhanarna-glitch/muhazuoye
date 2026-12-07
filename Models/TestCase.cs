@@ -19,6 +19,7 @@ public class TestCase
     public string Status { get; set; } = TestStatuses.Pending;
     public string? ActualResult { get; set; }
     public string? Notes { get; set; }
+    public string? Evidence { get; set; }
     public string? ExecutedBy { get; set; }
     public DateTime? ExecutedAt { get; set; }
 }
@@ -34,4 +35,7 @@ public class TestResultViewModel
     [StringLength(1000)]
     [Display(Name = "备注")]
     public string? Notes { get; set; }
+    [StringLength(500)]
+    [Display(Name = "证据路径")]
+    public string? Evidence { get; set; }
 }
